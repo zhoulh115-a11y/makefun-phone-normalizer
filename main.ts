@@ -35,9 +35,15 @@ const EXT = /^(?:x|ext\.?|extension|#)[ \t]*\d{1,6}[ \t]*$/i;
 const BAD = /[^0-9+ \t\-./()]/;
 
 function norm(line: string): string {
+  if (line === "") return "INVALID";
   // Step 1: the first letter or # starts the tail; it must be
-  // a well-formed extension or the line is INVALID.
-  let cut = line.search(/[A-Za-z#]/);
+  // a well-formed extension or the line is INVALID. A hand
+  // scan beats a regex search on these short lines.
+  let cut = -1;
+  for (let i = 0; i < line.length; i++) {
+    const c = line.charCodeAt(i);
+    if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 35) { cut = i; break; }
+  }
   let num = line;
   if (cut >= 0) {
     if (!EXT.test(line.slice(cut))) return "INVALID";
